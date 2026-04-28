@@ -1,2 +1,2 @@
-# -TradePilot
+# TradePilot
 A paper trading app
