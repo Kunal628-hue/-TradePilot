@@ -1,0 +1,42 @@
+.market-toggle-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  background: #0c0e12;
+  border-radius: 10px;
+  border: 1px solid #1e2024;
+}
+
+.market-toggle-btn {
+  padding: 7px 16px;
+  border: none;
+  background: none;
+  color: #555860;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.market-toggle-btn:hover:not(.active) {
+  color: #8a8d93;
+  background: rgba(212, 160, 23, 0.06);
+}
+
+.market-toggle-btn.active {
+  background: #d4a017;
+  color: white;
+  box-shadow: 0 2px 8px rgba(212, 160, 23, 0.3);
+}
+
+.market-toggle-flag {
+  font-size: 14px;
+  line-height: 1;
+}

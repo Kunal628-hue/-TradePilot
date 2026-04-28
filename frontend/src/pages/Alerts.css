@@ -1,0 +1,120 @@
+/* ========== ALERTS PAGE ========== */
+.alerts-page { padding: 0; background: #060809; min-height: 100vh; animation: altFadeIn 0.3s ease; }
+@keyframes altFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.alt-content { display: grid; grid-template-columns: 1fr 320px; gap: 20px; padding: 20px 24px 32px; }
+
+/* ========== AI PROMPT CARD ========== */
+.alt-prompt-card { background: #0f1114; border: 1px solid #1e2024; border-radius: 14px; padding: 28px; margin-bottom: 20px; }
+.alt-prompt-title { font-size: 20px; font-weight: 700; color: #f0f2f5; margin-bottom: 6px; }
+.alt-prompt-sub { font-size: 13px; color: #555860; margin-bottom: 18px; }
+.alt-prompt-row { display: flex; gap: 10px; align-items: center; }
+.alt-prompt-icon { width: 40px; height: 40px; border-radius: 10px; background: #161b2e; border: 1px solid #252d45; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.alt-prompt-input { flex: 1; padding: 12px 16px; background: #161b2e; border: 1px solid #252d45; border-radius: 10px; color: #f0f2f5; font-size: 13px; outline: none; font-family: 'Inter', sans-serif; transition: border-color 0.2s; }
+.alt-prompt-input::placeholder { color: #555860; }
+.alt-prompt-input:focus { border-color: #d4a017; }
+.alt-manual-btn { padding: 12px 20px; background: #1e2024; border: 1px solid #252d45; border-radius: 10px; color: #f0f2f5; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; display: flex; align-items: center; gap: 8px; transition: all 0.2s; white-space: nowrap; }
+.alt-manual-btn:hover { background: #252d45; }
+
+/* ========== FILTER TABS ========== */
+.alt-tabs { display: flex; gap: 0; border-bottom: 1px solid #1e2024; margin-bottom: 16px; }
+.alt-tab { padding: 10px 18px; border: none; background: none; color: #555860; font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-family: 'Inter', sans-serif; }
+.alt-tab.active { color: #f0f2f5; border-bottom-color: #d4a017; }
+.alt-tab:hover:not(.active) { color: #8a8d93; }
+.alt-tab-count { display: inline-flex; min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px; font-size: 10px; font-weight: 700; margin-left: 5px; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; }
+.alt-tab-count.green { background: rgba(34, 197, 94, 0.12); color: #22c55e; }
+.alt-tab-count.amber { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+
+/* ========== ALERT CARDS ========== */
+.alt-list { display: flex; flex-direction: column; gap: 12px; }
+.alt-card { background: #0f1114; border: 1px solid #1e2024; border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; transition: all 0.2s; cursor: pointer; position: relative; overflow: hidden; }
+.alt-card:hover { border-color: #2a3555; transform: translateY(-1px); }
+.alt-card.triggered { border-left: 3px solid #f59e0b; }
+.alt-card.active-alert { border-left: 3px solid #22c55e; }
+.alt-card.paused { border-left: 3px solid #555860; opacity: 0.7; }
+
+.alt-card-icon { width: 44px; height: 44px; border-radius: 10px; background: #161b2e; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+.alt-card-info { flex: 1; min-width: 0; }
+.alt-card-sym-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.alt-card-symbol { font-size: 15px; font-weight: 700; color: #f0f2f5; }
+.alt-card-name { font-size: 11px; color: #555860; }
+
+.alt-card-type { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.alt-card-type.price { background: rgba(212, 160, 23, 0.12); color: #d4a017; }
+.alt-card-type.ai { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.alt-card-type.news { background: rgba(6, 182, 212, 0.12); color: #06b6d4; }
+.alt-card-type.volume { background: rgba(168, 85, 247, 0.12); color: #b8860b; }
+
+.alt-card-desc { font-size: 13px; color: #c9cdd5; line-height: 1.5; }
+.alt-card-desc strong { color: #d4a017; font-family: 'JetBrains Mono', monospace; }
+
+.alt-card-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.alt-notify-icons { display: flex; gap: 8px; }
+.alt-notify-icon { font-size: 14px; color: #555860; cursor: pointer; transition: color 0.15s; }
+.alt-notify-icon:hover { color: #f0f2f5; }
+.alt-notify-icon.on { color: #d4a017; }
+
+.alt-status { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.alt-status-dot { width: 7px; height: 7px; border-radius: 50%; }
+.alt-status-dot.active { background: #22c55e; }
+.alt-status-dot.triggered { background: #f59e0b; animation: pulseAlert 1.5s infinite; }
+.alt-status-dot.paused { background: #555860; }
+@keyframes pulseAlert { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.alt-status-text.active { color: #22c55e; }
+.alt-status-text.triggered { color: #f59e0b; }
+.alt-status-text.paused { color: #555860; }
+
+.alt-delete-btn { background: none; border: none; color: #555860; font-size: 16px; cursor: pointer; padding: 4px 6px; border-radius: 4px; transition: all 0.15s; }
+.alt-delete-btn:hover { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+
+/* Empty */
+.alt-empty { padding: 48px; text-align: center; color: #555860; background: #0f1114; border: 1px dashed #252d45; border-radius: 12px; }
+.alt-empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+/* ========== CREATE MODAL ========== */
+.alt-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 100; display: flex; align-items: center; justify-content: center; animation: altModalIn 0.2s ease; }
+@keyframes altModalIn { from { opacity: 0; } to { opacity: 1; } }
+.alt-modal { background: #0f1114; border: 1px solid #1e2024; border-radius: 14px; padding: 28px; width: 440px; max-width: 90vw; }
+.alt-modal h2 { font-size: 18px; font-weight: 700; color: #f0f2f5; margin-bottom: 20px; }
+.alt-modal-field { margin-bottom: 16px; }
+.alt-modal-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #555860; font-weight: 700; margin-bottom: 6px; display: block; }
+.alt-modal-input { width: 100%; padding: 10px 14px; background: #161b2e; border: 1px solid #252d45; border-radius: 8px; color: #f0f2f5; font-size: 14px; font-family: 'JetBrains Mono', monospace; outline: none; }
+.alt-modal-input:focus { border-color: #d4a017; }
+.alt-modal-select { width: 100%; padding: 10px 14px; background: #161b2e; border: 1px solid #252d45; border-radius: 8px; color: #f0f2f5; font-size: 13px; outline: none; cursor: pointer; font-family: 'Inter', sans-serif; }
+.alt-modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.alt-modal-cancel { flex: 1; padding: 10px; background: #161b2e; border: 1px solid #252d45; border-radius: 8px; color: #8a8d93; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+.alt-modal-create { flex: 1; padding: 10px; background: #d4a017; border: none; border-radius: 8px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+.alt-modal-create:hover { background: #e6b422; }
+
+/* ========== AI SUGGESTIONS SIDEBAR ========== */
+.alt-sidebar { display: flex; flex-direction: column; gap: 16px; }
+.alt-suggest-card { background: #0f1114; border: 1px solid #1e2024; border-radius: 12px; overflow: hidden; }
+.alt-suggest-header { padding: 14px 16px; font-size: 15px; font-weight: 700; color: #f59e0b; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #1e2024; background: #0c0e12; }
+
+.alt-suggest-item { padding: 16px; border-bottom: 1px solid #141618; position: relative; }
+.alt-suggest-item:last-child { border-bottom: none; }
+.alt-suggest-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.alt-suggest-item:nth-child(odd)::before { background: #f59e0b; }
+.alt-suggest-item:nth-child(even)::before { background: #d4a017; }
+
+.alt-suggest-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.alt-suggest-sym { font-size: 14px; font-weight: 700; color: #f0f2f5; }
+.alt-suggest-tag { padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: 800; }
+.alt-suggest-tag.earnings { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.alt-suggest-tag.volume { background: rgba(168, 85, 247, 0.15); color: #b8860b; }
+.alt-suggest-tag.breakout { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.alt-suggest-tag.news { background: rgba(6, 182, 212, 0.15); color: #06b6d4; }
+.alt-suggest-desc { font-size: 12px; color: #c9cdd5; line-height: 1.5; margin-bottom: 10px; }
+.alt-suggest-link { background: none; border: none; color: #f59e0b; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; font-family: 'Inter', sans-serif; display: flex; align-items: center; gap: 4px; }
+.alt-suggest-link:hover { color: #fbbf24; }
+
+/* Stats row */
+.alt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.alt-stat { background: #0f1114; border: 1px solid #1e2024; border-radius: 10px; padding: 16px 18px; text-align: center; }
+.alt-stat-value { font-size: 24px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: #f0f2f5; }
+.alt-stat-value.green { color: #22c55e; }
+.alt-stat-value.amber { color: #f59e0b; }
+.alt-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #555860; font-weight: 700; margin-top: 4px; }
+
+/* Responsive */
+@media (max-width: 1100px) { .alt-content { grid-template-columns: 1fr; } }

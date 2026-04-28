@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #060809;
+  --color-bg-secondary: #0c0e12;
+  --color-bg-card: #111316;
+  --color-bg-card-hover: #191c21;
+  --color-bg-input: #0d0f13;
+  --color-border-main: #1e2024;
+  --color-border-light: #2a2d32;
+  --color-text-primary: #e8e6e3;
+  --color-text-secondary: #8a8d93;
+  --color-text-muted: #555860;
+  --color-accent: #d4a017;
+  --color-accent-hover: #e6b422;
+  --color-profit: #22c55e;
+  --color-loss: #ef4444;
+  --color-warning: #eab308;
+  --color-info: #3b82f6;
+  --color-cyan: #06b6d4;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--color-bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--color-border-light); border-radius: 3px; }
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes flashGreen { 0% { background: rgba(16,185,129,0.15); } 100% { background: transparent; } }
+@keyframes flashRed { 0% { background: rgba(239,68,68,0.15); } 100% { background: transparent; } }
+
+.animate-fade-in { animation: fadeIn 0.3s ease; }
+.animate-slide-right { animation: slideInRight 0.3s ease; }
+.animate-pulse-dot { animation: pulse-dot 2s infinite; }
+.price-up { animation: flashGreen 0.5s ease; }
+.price-down { animation: flashRed 0.5s ease; }
