@@ -34,7 +34,32 @@ export const db = {
     });
     // Initialize empty watchlist
     watchlists.set(user.id, []);
+    
+    // Skill & Discipline System
+    user.xp = 0;
+    user.level = 1;
+    user.missions = [
+      { id: 'sl_trades', title: 'The Disciplined Entry', desc: 'Make 10 trades with a stop-loss set.', progress: 0, target: 10, reward: 500, status: 'IN_PROGRESS' },
+      { id: 'hold_win', title: 'Diamond Hands', desc: 'Hold a winning trade for 5 days.', progress: 0, target: 1, reward: 1000, status: 'IN_PROGRESS' },
+      { id: 'journal_trades', title: 'The Journalist', desc: 'Add notes to 5 trades.', progress: 0, target: 5, reward: 300, status: 'IN_PROGRESS' },
+    ];
+    user.riskRules = {
+      maxLossPerTrade: 2, // 2%
+      maxTradesPerDay: 5,
+      cooldownAfterLosses: 2,
+    };
+    user.unlockedFeatures = ['STOCKS', 'CRYPTO'];
+    
     return user;
+  },
+
+  updateUser(id, updates) {
+    const idx = users.findIndex((u) => u.id === id);
+    if (idx !== -1) {
+      users[idx] = { ...users[idx], ...updates };
+      return users[idx];
+    }
+    return null;
   },
 
   getPortfolio(userId) {

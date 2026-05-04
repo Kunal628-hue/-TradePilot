@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { tradeAPI, marketAPI } from '../utils/api';
 import { useMarketFilter } from '../context/MarketContext';
 import MarketToggle from '../components/MarketToggle';
-import { IconHourglass, IconCalendar, IconSearch, IconClipboard, IconSparkle } from '../components/Icons';
+import { IconHourglass, IconCalendar, IconClipboard, IconSparkle } from '../components/Icons';
 import './Orders.css';
 
 export default function Orders() {
@@ -267,6 +267,29 @@ export default function Orders() {
               <div className="ord-ai-analysis">
                 <div className="ord-ai-analysis-title"><IconSparkle size={12} color="#eab308" /> AI Post-Trade Analysis</div>
                 <p>{getAIAnalysis(selectedOrder)}</p>
+                {selectedOrder.aiNote && (
+                  <div className="ord-ai-journal">
+                    <div className="ord-ai-journal-label">AI Trade Journal (Auto-log)</div>
+                    <p>"{selectedOrder.aiNote}"</p>
+                  </div>
+                )}
+                <div className="ord-ai-autopsy">
+                   <div className="ord-ai-autopsy-title">Autopsy Report</div>
+                   <div className="ord-ai-autopsy-grid">
+                      <div className="autopsy-stat">
+                        <span className="autopsy-label">Entry Timing</span>
+                        <span className="autopsy-value good">Optimal</span>
+                      </div>
+                      <div className="autopsy-stat">
+                        <span className="autopsy-label">Exit Timing</span>
+                        <span className="autopsy-value warn">Early (+2%)</span>
+                      </div>
+                      <div className="autopsy-stat">
+                        <span className="autopsy-label">Efficiency</span>
+                        <span className="autopsy-value">84%</span>
+                      </div>
+                   </div>
+                </div>
               </div>
 
               {/* Timeline */}

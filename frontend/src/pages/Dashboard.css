@@ -121,18 +121,23 @@
   padding: 20px 24px 0;
 }
 
-.dash-header h1 {
-  font-size: 24px;
-  font-weight: 300;
+.dash-header h1 { font-size: 32px; font-weight: 800; color: #f0f2f5; letter-spacing: -0.5px; }
+
+.dash-archetype-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(212, 160, 23, 0.1);
   color: #d4a017;
-  letter-spacing: -0.5px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 6px;
+  border: 1px solid rgba(212, 160, 23, 0.2);
 }
 
-.dash-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+.dash-header-actions { display: flex; align-items: center; gap: 12px; }
 
 .dash-btn-outline {
   display: flex;
@@ -175,9 +180,43 @@
 }
 
 /* ========== CONTENT ========== */
-.dash-content {
-  padding: 16px 24px 28px;
+.dash-content { padding: 16px 24px 32px; }
+
+.dash-discipline-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  animation: alertSlide 0.4s ease-out;
 }
+
+@keyframes alertSlide { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+
+.dash-discipline-alert.warn {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.alert-content { display: flex; align-items: center; gap: 16px; }
+.alert-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.alert-desc { font-size: 12px; color: #8a8d93; }
+
+.alert-btn {
+  background: #1e2024;
+  border: 1px solid #2a2d32;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.alert-btn:hover { background: #2a2d32; border-color: #d4a017; }
 
 /* ========== STAT CARDS ROW ========== */
 .dash-stats {
@@ -252,7 +291,7 @@
 /* ========== MAIN GRID (Chart + Right Panel) ========== */
 .dash-main-grid {
   display: grid;
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: 1fr 340px;
   gap: 14px;
   margin-bottom: 18px;
 }
@@ -347,12 +386,10 @@
 
 .dash-ai-body { position: relative; }
 
-.dash-ai-body p {
-  font-size: 12px;
-  color: #c9cdd5;
-  line-height: 1.7;
-  margin-bottom: 8px;
-}
+.dash-ai-body p { font-size: 13px; color: #8a8d93; line-height: 1.6; margin-bottom: 12px; }
+.dash-ai-body .highlight { color: #f0f2f5; font-weight: 700; }
+.dash-ai-body .warn { color: #ef4444; font-weight: 700; }
+.dash-ai-body .pos { color: #22c55e; font-weight: 700; }
 
 .dash-ai-body strong { color: #f0f2f5; font-weight: 700; }
 .dash-ai-body .highlight { color: #f59e0b; font-weight: 700; }
@@ -449,6 +486,10 @@
   display: grid;
   grid-template-columns: 1fr 320px;
   gap: 14px;
+}
+
+.dash-bottom-grid.full-width {
+  grid-template-columns: 1fr;
 }
 
 /* ========== WATCHLIST CARD ========== */

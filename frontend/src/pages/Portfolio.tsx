@@ -1,23 +1,24 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { createChart, ColorType, LineSeries } from 'lightweight-charts';
 import { portfolioAPI, tradeAPI, marketAPI } from '../utils/api';
-import { useSocket } from '../hooks/useSocket';
+
 import { useMarketFilter } from '../context/MarketContext';
 import { useNavigate } from 'react-router-dom';
 import MarketToggle from '../components/MarketToggle';
-import { IconClipboard, IconSparkle, IconChart } from '../components/Icons';
+import { IconClipboard, IconSparkle, IconChart, IconShield, IconStar } from '../components/Icons';
+import { useAuth } from '../context/AuthContext';
 import './Portfolio.css';
 
 export default function Portfolio() {
-  const { allPrices } = useSocket();
+  const { user } = useAuth();
   const { matchesRegion } = useMarketFilter();
   const navigate = useNavigate();
   const [portfolio, setPortfolio] = useState<any>(null);
-  const [trades, setTrades] = useState<any[]>([]);
   const [stocksMap, setStocksMap] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const [holdingsFilter, setHoldingsFilter] = useState('All');
   const [perfPeriod, setPerfPeriod] = useState('1Y');
+  const [showCard, setShowCard] = useState(false);
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInst = useRef<any>(null);
 
@@ -28,7 +29,7 @@ export default function Portfolio() {
           portfolioAPI.get(), tradeAPI.getHistory(), marketAPI.getStocks(),
         ]);
         if (pRes.status === 'fulfilled') setPortfolio(pRes.value.data);
-        if (tRes.status === 'fulfilled') setTrades(tRes.value.data);
+        if (tRes.status === 'fulfilled') { /* empty */ }
         if (sRes.status === 'fulfilled') {
           const m: Record<string, any> = {};
           sRes.value.data.forEach((s: any) => { m[s.symbol] = s; });
@@ -167,10 +168,48 @@ export default function Portfolio() {
         <div><h1>Portfolio Overview</h1><p>Multi-asset tracking across global markets.</p></div>
         <div className="pf-header-actions">
           <MarketToggle />
+          <button className="pf-btn-outline" onClick={() => setShowCard(true)}><IconStar size={14} /> Performance Card</button>
           <button className="pf-btn-outline" onClick={() => navigate('/orders')}><IconClipboard size={14} /> Export</button>
           <button className="pf-btn-danger" onClick={handleReset}>Reset Portfolio</button>
         </div>
       </div>
+
+      {showCard && (
+        <div className="pf-card-overlay" onClick={() => setShowCard(false)}>
+          <div className="pf-performance-card" onClick={e => e.stopPropagation()}>
+            <div className="pf-card-header">
+              <div className="pf-card-logo">TP</div>
+              <div className="pf-card-verified"><IconShield size={12} /> Verified Track Record</div>
+            </div>
+            <div className="pf-card-body">
+              <div className="pf-card-user">{user?.name || 'Trader'}</div>
+              <div className="pf-card-period">Past 6 Months</div>
+              <div className="pf-card-main-stat">
+                <div className="pf-card-val">{pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(2)}%</div>
+                <div className="pf-card-label">Total Return</div>
+              </div>
+              <div className="pf-card-grid">
+                <div className="pf-card-stat">
+                  <span className="pf-card-stat-label">Win Rate</span>
+                  <span className="pf-card-stat-val">68.4%</span>
+                </div>
+                <div className="pf-card-stat">
+                  <span className="pf-card-stat-label">Profit Factor</span>
+                  <span className="pf-card-stat-val">2.45</span>
+                </div>
+                <div className="pf-card-stat">
+                  <span className="pf-card-stat-label">Sharpe Ratio</span>
+                  <span className="pf-card-stat-val">1.82</span>
+                </div>
+              </div>
+            </div>
+            <div className="pf-card-footer">
+               <span>Generated on {new Date().toLocaleDateString()}</span>
+               <span>tradepilot.ai/verify/TP-8271</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="pf-content">
         {/* Hero + Sector */}

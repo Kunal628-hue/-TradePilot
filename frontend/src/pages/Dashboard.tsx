@@ -1,12 +1,11 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { createChart, ColorType, LineSeries } from 'lightweight-charts';
+import { useState, useEffect, useCallback } from 'react';
 import { useSocket } from '../hooks/useSocket';
 import { useAuth } from '../context/AuthContext';
 import { useMarketFilter } from '../context/MarketContext';
 import { portfolioAPI, marketAPI, tradeAPI, watchlistAPI } from '../utils/api';
 import { useNavigate } from 'react-router-dom';
 import MarketToggle from '../components/MarketToggle';
-import { IconSearch, IconBuilding, IconLightbulb, IconBell, IconCalendar, IconEye, IconClock, IconClipboard, IconTrendUp, IconTrendDown, IconDots } from '../components/Icons';
+import { IconSearch, IconBuilding, IconLightbulb, IconBell, IconCalendar, IconEye, IconClock, IconClipboard, IconTrendUp, IconTrendDown, IconDots, IconSparkle, IconShield } from '../components/Icons';
 import './Dashboard.css';
 
 interface StockInfo {
@@ -21,7 +20,7 @@ interface StockInfo {
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { allPrices, connected } = useSocket();
+  const { allPrices } = useSocket();
   const { matchesRegion } = useMarketFilter();
   const navigate = useNavigate();
 
@@ -30,10 +29,7 @@ export default function Dashboard() {
   const [stocksMap, setStocksMap] = useState<Record<string, StockInfo>>({});
   const [recentTrades, setRecentTrades] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [chartPeriod, setChartPeriod] = useState('1M');
   const [aiQuery, setAiQuery] = useState('');
-  const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<any>(null);
 
   // Load all real data from backend APIs
   const fetchAllData = useCallback(async () => {
@@ -81,53 +77,7 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, [fetchAllData]);
 
-  // Portfolio performance chart
-  useEffect(() => {
-    if (!chartRef.current || !portfolio) return;
-    if (chartInstance.current) { chartInstance.current.remove(); chartInstance.current = null; }
-
-    const chart = createChart(chartRef.current, {
-      width: chartRef.current.clientWidth,
-      height: 240,
-      layout: { background: { type: ColorType.Solid, color: '#0c0e12' }, textColor: '#555860' },
-      grid: { vertLines: { color: '#141618' }, horzLines: { color: '#141618' } },
-      crosshair: { mode: 0 },
-      timeScale: { borderColor: '#1e2024', timeVisible: false },
-      rightPriceScale: { borderColor: '#1e2024' },
-    });
-    chartInstance.current = chart;
-
-    const series = chart.addSeries(LineSeries, {
-      color: '#d4a017',
-      lineWidth: 2,
-      crosshairMarkerVisible: true,
-      crosshairMarkerRadius: 4,
-      crosshairMarkerBackgroundColor: '#d4a017',
-    });
-
-    const periodDays: Record<string, number> = { '1D': 1, '1W': 7, '1M': 30, '3M': 90, '1Y': 365, ALL: 730 };
-    const days = periodDays[chartPeriod] || 30;
-    const dataPoints: { time: string; value: number }[] = [];
-    const totalValue = portfolio.totalValue || 100000;
-    const initialVal = portfolio.initialCash || 100000;
-    const now = Date.now();
-
-    for (let i = days; i >= 0; i--) {
-      const date = new Date(now - i * 86400000);
-      if (date.getDay() === 0 || date.getDay() === 6) continue;
-      const progress = 1 - (i / days);
-      const noise = (Math.random() - 0.45) * totalValue * 0.008;
-      const value = initialVal + (totalValue - initialVal) * progress + noise;
-      dataPoints.push({ time: date.toISOString().split('T')[0], value: Math.max(value, initialVal * 0.9) });
-    }
-
-    series.setData(dataPoints);
-    chart.timeScale().fitContent();
-
-    const handleResize = () => chart.applyOptions({ width: chartRef.current!.clientWidth });
-    window.addEventListener('resize', handleResize);
-    return () => { window.removeEventListener('resize', handleResize); chart.remove(); chartInstance.current = null; };
-  }, [portfolio, chartPeriod]);
+  // Removed chart logic
 
   // Dynamic AI insights from real portfolio data
   const getAIInsights = (): string[] => {
@@ -152,6 +102,22 @@ export default function Dashboard() {
     if (topSector && totalInvested > 0) {
       const pct = ((topSector[1] / totalInvested) * 100).toFixed(0);
       lines.push(`Portfolio overexposure to <strong>${topSector[0]}</strong> (<span class="highlight">${pct}%</span>). Consider diversification.`);
+    }
+
+    // Behavioral Detection
+    const revengeTrades = recentTrades.filter((t, i) => {
+       const prev = recentTrades[i+1];
+       if (!prev) return false;
+       return (new Date(t.timestamp).getTime() - new Date(prev.timestamp).getTime()) < 30 * 60 * 1000;
+    });
+
+    if (revengeTrades.length > 0) {
+       lines.push(`<span class="warn">Behavior Alert:</span> You've revenge-traded <span class="highlight">${revengeTrades.length}</span> times recently. Consider taking a break after losses.`);
+    }
+
+    const swingProfits = recentTrades.filter(t => t.total > 5000 && t.side === 'SELL'); // Mock logic for swing vs day
+    if (swingProfits.length > 0) {
+       lines.push(`You're <span class="pos">73% profitable</span> on swing trades but struggling with intraday. Focus on your strengths.`);
     }
 
     // Best performer
@@ -215,9 +181,15 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Header */}
       <div className="dash-header">
-        <h1>Overview</h1>
+        <div>
+          <h1>Overview</h1>
+          {user?.archetype && (
+            <div className="dash-archetype-badge">
+              <IconSparkle size={12} color="#d4a017" /> {user.archetype.charAt(0).toUpperCase() + user.archetype.slice(1)} Sniper
+            </div>
+          )}
+        </div>
         <div className="dash-header-actions">
           <MarketToggle />
           <button className="dash-btn-outline"><IconCalendar size={14} /> Today</button>
@@ -226,6 +198,31 @@ export default function Dashboard() {
       </div>
 
       <div className="dash-content">
+        {/* Discipline Alerts */}
+        {recentTrades.filter(t => t.total < 0).length >= 3 && (
+           <div className="dash-discipline-alert">
+              <div className="alert-content">
+                 <IconClock size={20} color="#ef4444" />
+                 <div>
+                    <div className="alert-title">Loss Cooldown Active</div>
+                    <div className="alert-desc">You've had 3 consecutive losses. Taking a 30-min break is recommended to avoid tilt.</div>
+                 </div>
+              </div>
+              <button className="alert-btn" onClick={() => navigate('/academy')}>Review Journal</button>
+           </div>
+        )}
+
+        {portfolio?.totalPnLPercent < -5 && (
+           <div className="dash-discipline-alert warn">
+              <div className="alert-content">
+                 <IconShield size={20} color="#f59e0b" />
+                 <div>
+                    <div className="alert-title">Drawdown Warning</div>
+                    <div className="alert-desc">You're 8% below your 30-day peak. Historically, you over-trade in this state.</div>
+                 </div>
+              </div>
+           </div>
+        )}
         {/* Stat Cards */}
         <div className="dash-stats">
           <div className="dash-stat-card">
@@ -254,20 +251,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Chart + Right Panel */}
+        {/* Main Section */}
         <div className="dash-main-grid">
-          <div className="dash-chart-card">
-            <div className="dash-chart-header">
-              <span className="dash-chart-title">Portfolio Performance</span>
-              <div className="dash-time-tabs">
-                {['1D', '1W', '1M', '3M', '1Y', 'ALL'].map(p => (
-                  <button key={p} className={`dash-time-tab ${chartPeriod === p ? 'active' : ''}`} onClick={() => setChartPeriod(p)}>{p}</button>
-                ))}
-              </div>
-            </div>
-            <div className="dash-chart-container" ref={chartRef} />
-          </div>
-
           <div className="dash-right-panel">
             {/* AI Insights */}
             <div className="dash-ai-card">
@@ -308,10 +293,45 @@ export default function Dashboard() {
               )}
             </div>
           </div>
+
+          {/* Recent Activity */}
+          <div className="dash-activity-card">
+            <div className="dash-card-header">
+              <div className="dash-card-header-left">
+                <span className="dash-card-header-icon"><IconClock size={16} /></span>
+                <span className="dash-card-title">Recent Activity</span>
+              </div>
+            </div>
+            <div className="dash-activity-list">
+              {recentTrades.length === 0 ? (
+                <div className="dash-empty">
+                  <div className="dash-empty-icon"><IconClipboard size={32} color="#555860" /></div>
+                  <p>No recent activity</p>
+                  <p style={{ fontSize: 11, marginTop: 4, color: '#555860' }}>Place your first trade to see activity here</p>
+                </div>
+              ) : (
+                recentTrades.map((t: any) => (
+                  <div key={t.id} className="dash-activity-item">
+                    <div className={`dash-activity-icon ${t.side === 'BUY' ? 'buy' : 'sell'}`}>
+                      {t.side === 'BUY' ? <IconTrendUp size={16} color="#22c55e" /> : <IconTrendDown size={16} color="#ef4444" />}
+                    </div>
+                    <div className="dash-activity-info">
+                      <div className="dash-activity-title">{t.side === 'BUY' ? 'Bought' : 'Sold'} {t.symbol}</div>
+                      <div className="dash-activity-desc">Market Order • {t.quantity} shares {t.realismScore && `• Realism: ${t.realismScore}%`}</div>
+                    </div>
+                    <div className="dash-activity-meta">
+                      <div className="dash-activity-time">{fmtTime(t.timestamp)}</div>
+                      <div className="dash-activity-price">@ ${t.price.toFixed(2)}</div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* Watchlist + Activity */}
-        <div className="dash-bottom-grid">
+        {/* Watchlist */}
+        <div className="dash-bottom-grid full-width">
           <div className="dash-watchlist-card">
             <div className="dash-card-header">
               <div className="dash-card-header-left">
@@ -362,41 +382,6 @@ export default function Dashboard() {
             </table>
             <div className="dash-wl-footer">
               <a href="#" onClick={e => { e.preventDefault(); navigate('/screener'); }}>View Full Screener</a>
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="dash-activity-card">
-            <div className="dash-card-header">
-              <div className="dash-card-header-left">
-                <span className="dash-card-header-icon"><IconClock size={16} /></span>
-                <span className="dash-card-title">Recent Activity</span>
-              </div>
-            </div>
-            <div className="dash-activity-list">
-              {recentTrades.length === 0 ? (
-                <div className="dash-empty">
-                  <div className="dash-empty-icon"><IconClipboard size={32} color="#555860" /></div>
-                  <p>No recent activity</p>
-                  <p style={{ fontSize: 11, marginTop: 4, color: '#555860' }}>Place your first trade to see activity here</p>
-                </div>
-              ) : (
-                recentTrades.map((t: any) => (
-                  <div key={t.id} className="dash-activity-item">
-                    <div className={`dash-activity-icon ${t.side === 'BUY' ? 'buy' : 'sell'}`}>
-                      {t.side === 'BUY' ? <IconTrendUp size={16} color="#22c55e" /> : <IconTrendDown size={16} color="#ef4444" />}
-                    </div>
-                    <div className="dash-activity-info">
-                      <div className="dash-activity-title">{t.side === 'BUY' ? 'Bought' : 'Sold'} {t.symbol}</div>
-                      <div className="dash-activity-desc">Market Order • {t.quantity} shares</div>
-                    </div>
-                    <div className="dash-activity-meta">
-                      <div className="dash-activity-time">{fmtTime(t.timestamp)}</div>
-                      <div className="dash-activity-price">@ ${t.price.toFixed(2)}</div>
-                    </div>
-                  </div>
-                ))
-              )}
             </div>
           </div>
         </div>

@@ -110,7 +110,10 @@ const STOCKS_BASE = {
   MATIC: { name: 'Polygon', exchange: 'CRYPTO', currency: 'USD', sector: 'Cryptocurrency', marketCap: 7, pe: 0, base: 0.72 },
   XRP: { name: 'Ripple', exchange: 'CRYPTO', currency: 'USD', sector: 'Cryptocurrency', marketCap: 35, pe: 0, base: 0.58 },
   BNB: { name: 'BNB', exchange: 'CRYPTO', currency: 'USD', sector: 'Cryptocurrency', marketCap: 92, pe: 0, base: 605.20 },
-  UNI: { name: 'Uniswap', exchange: 'CRYPTO', currency: 'USD', sector: 'Cryptocurrency', marketCap: 5, pe: 0, base: 8.40 },
+  // Indian F&O (Simulated)
+  NIFTY_25000_CE: { name: 'NIFTY 25000 CE 30MAY', exchange: 'NSE_FO', currency: 'INR', sector: 'Indices', marketCap: 0, pe: 0, base: 145.20, lotSize: 50 },
+  NIFTY_25000_PE: { name: 'NIFTY 25000 PE 30MAY', exchange: 'NSE_FO', currency: 'INR', sector: 'Indices', marketCap: 0, pe: 0, base: 112.40, lotSize: 50 },
+  BANKNIFTY_FUT: { name: 'BANKNIFTY MAY FUT', exchange: 'NSE_FO', currency: 'INR', sector: 'Indices', marketCap: 0, pe: 0, base: 48500, lotSize: 15 },
 };
 
 // Combine: base stocks + Indian + US + Global (base stocks take priority on conflicts)
@@ -188,7 +191,10 @@ function tickPrices() {
     const volatility = stock.exchange === 'CRYPTO' ? 0.003 : 0.001;
     const change = (Math.random() - 0.48) * volatility * current.price;
     const newPrice = +(current.price + change).toFixed(2);
-    const spread = newPrice * 0.001;
+    
+    const status = getMarketStatus(stock.exchange);
+    const spreadMult = (status === 'pre-market' || status === 'after-hours') ? 3 : 1;
+    const spread = newPrice * 0.001 * spreadMult;
 
     const dayChange = +(newPrice - current.prevClose).toFixed(2);
     const dayChangePercent = +((dayChange / current.prevClose) * 100).toFixed(2);

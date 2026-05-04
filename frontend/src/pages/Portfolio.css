@@ -161,3 +161,29 @@
 /* Responsive */
 @media (max-width: 1200px) { .pf-top-grid { grid-template-columns: 1fr; } .pf-holdings-grid { grid-template-columns: 1fr; } .pf-stats-row { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 768px) { .pf-stats-row { grid-template-columns: repeat(2, 1fr); } .pf-ai-card { flex-direction: column; } }
+
+/* Performance Card Modal */
+.pf-card-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; animation: overlayIn 0.3s ease; }
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+.pf-performance-card { width: 380px; background: #0c0e12; border: 2px solid #d4a017; border-radius: 20px; overflow: hidden; box-shadow: 0 0 50px rgba(212, 160, 23, 0.2); animation: cardIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes cardIn { from { transform: scale(0.9) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+.pf-card-header { background: linear-gradient(135deg, #d4a017, #b8860b); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+.pf-card-logo { font-size: 20px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+.pf-card-verified { font-size: 9px; font-weight: 800; color: rgba(255,255,255,0.9); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 100px; }
+
+.pf-card-body { padding: 32px 24px; text-align: center; }
+.pf-card-user { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.pf-card-period { font-size: 11px; color: #555860; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 32px; }
+
+.pf-card-main-stat { margin-bottom: 40px; }
+.pf-card-val { font-size: 56px; font-weight: 900; color: #22c55e; font-family: 'JetBrains Mono', monospace; line-height: 1; margin-bottom: 8px; }
+.pf-card-label { font-size: 12px; color: #8a8d93; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
+
+.pf-card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; border-top: 1px solid #1e2024; padding-top: 24px; }
+.pf-card-stat { display: flex; flex-direction: column; gap: 4px; }
+.pf-card-stat-label { font-size: 9px; color: #555860; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.pf-card-stat-val { font-size: 14px; font-weight: 800; color: #f0f2f5; font-family: 'JetBrains Mono', monospace; }
+
+.pf-card-footer { padding: 16px 20px; background: #080a0c; border-top: 1px solid #1e2024; display: flex; justify-content: space-between; font-size: 10px; color: #404860; font-family: 'JetBrains Mono', monospace; }

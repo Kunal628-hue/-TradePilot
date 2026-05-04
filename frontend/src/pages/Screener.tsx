@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import { marketAPI } from '../utils/api';
 import { useSocket } from '../hooks/useSocket';
 import { useMarketFilter } from '../context/MarketContext';
@@ -8,7 +8,6 @@ import { IconGear, IconSparkle, IconDownload } from '../components/Icons';
 import './Screener.css';
 
 export default function Screener() {
-  const navigate = useNavigate();
   const { allPrices } = useSocket();
   const [stocks, setStocks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,9 +34,7 @@ export default function Screener() {
     marketAPI.getStocks().then(r => { setStocks(r.data); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
-  const exchangeMap: Record<string, string[]> = {
-    US: ['NASDAQ', 'NYSE'], India: ['NSE'], UK: ['LSE'], Japan: ['TSE'], Crypto: ['CRYPTO'],
-  };
+
 
   const allSectors = useMemo(() => {
     const set = new Set(stocks.map(s => s.sector).filter(Boolean));
@@ -101,9 +98,7 @@ export default function Screener() {
     setPage(1);
   };
 
-  const toggleMarket = (_m: string) => {
-    // handled by global MarketToggle
-  };
+
 
   const togglePattern = (p: string) => {
     setPatterns(prev => prev.includes(p) ? prev.filter(x => x !== p) : [...prev, p]);

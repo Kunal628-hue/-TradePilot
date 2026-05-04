@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import { alertAPI, marketAPI } from '../utils/api';
 import { useSocket } from '../hooks/useSocket';
 import { useMarketFilter } from '../context/MarketContext';
@@ -15,7 +15,6 @@ interface Alert {
 type AlertType = 'price' | 'ai' | 'news' | 'volume';
 
 export default function Alerts() {
-  const navigate = useNavigate();
   const { allPrices } = useSocket();
   const { matchesRegion } = useMarketFilter();
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -209,7 +208,7 @@ export default function Alerts() {
                     <span className="alt-card-name">{a.stock?.name || a.symbol}</span>
                   </div>
                   <div className={`alt-card-type ${a.type}`}>
-                    {a.type === 'ai' ? <IconSparkle size={10} color="#eab308" /> : <IconCheck size={10} />} {getTypeLabel(a.type)}
+                    {a.type === ('ai' as string) ? <IconSparkle size={10} color="#eab308" /> : <IconCheck size={10} />} {getTypeLabel(a.type)}
                   </div>
                   <div className="alt-card-desc">{getAlertDesc(a)}</div>
                 </div>

@@ -103,6 +103,20 @@
 .ord-ai-analysis-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
 .ord-ai-analysis p { font-size: 12px; color: #c9cdd5; line-height: 1.6; }
 
+.ord-ai-journal { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(245, 158, 11, 0.1); }
+.ord-ai-journal-label { font-size: 10px; font-weight: 700; color: #f59e0b; text-transform: uppercase; margin-bottom: 4px; }
+.ord-ai-journal p { font-style: italic; color: #8a8d93; }
+
+.ord-ai-autopsy { margin-top: 14px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; border: 1px solid #1e2024; }
+.ord-ai-autopsy-title { font-size: 11px; font-weight: 700; color: #fff; text-transform: uppercase; margin-bottom: 10px; }
+.ord-ai-autopsy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.autopsy-stat { display: flex; flex-direction: column; gap: 4px; }
+.autopsy-label { font-size: 9px; color: #555860; font-weight: 600; }
+.autopsy-value { font-size: 12px; font-weight: 700; color: #f0f2f5; }
+.autopsy-value.good { color: #22c55e; }
+.autopsy-value.warn { color: #f59e0b; }
+.autopsy-value.bad { color: #ef4444; }
+
 /* Timeline */
 .ord-timeline { margin-top: 4px; }
 .ord-timeline-title { font-size: 12px; font-weight: 700; color: #f0f2f5; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }

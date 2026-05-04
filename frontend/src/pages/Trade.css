@@ -154,6 +154,34 @@
 .trade-side-btn.sell.active { background: #ef4444; color: white; }
 .trade-side-btn:hover:not(.active) { color: #8a8d93; }
 
+.trade-voice-btn {
+  background: #161b2e;
+  border: 1px solid transparent;
+  color: #8a8d93;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.trade-voice-btn:hover { background: #1e2024; color: #f0f2f5; }
+.trade-voice-btn.active {
+  background: rgba(212, 160, 23, 0.15);
+  color: #d4a017;
+  border-color: #d4a017;
+  animation: pulseVoice 1.5s infinite;
+}
+
+@keyframes pulseVoice {
+  0% { box-shadow: 0 0 0 0 rgba(212, 160, 23, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(212, 160, 23, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(212, 160, 23, 0); }
+}
+
 /* Field */
 .trade-field { display: flex; flex-direction: column; gap: 5px; }
 .trade-field-label { font-size: 11px; font-weight: 700; color: #555860; text-transform: uppercase; letter-spacing: 0.8px; }
@@ -223,6 +251,29 @@
 }
 .trade-qty-input::-webkit-inner-spin-button,
 .trade-qty-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.trade-risk-calc {
+  margin-top: 10px;
+  padding: 10px;
+  background: rgba(212, 160, 23, 0.03);
+  border: 1px solid rgba(212, 160, 23, 0.1);
+  border-radius: 8px;
+}
+.risk-calc-title { font-size: 10px; font-weight: 800; color: #d4a017; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.risk-calc-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #555860; font-weight: 600; }
+.risk-pct-tags { display: flex; gap: 6px; }
+.risk-pct-tag {
+  background: #1a1c22;
+  border: 1px solid #1e2024;
+  color: #8a8d93;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.risk-pct-tag:hover { background: #d4a017; color: #000; border-color: #d4a017; }
 
 /* Price input */
 .trade-price-input {

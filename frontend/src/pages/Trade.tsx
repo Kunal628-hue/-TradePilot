@@ -5,6 +5,7 @@ import { useMarketFilter } from '../context/MarketContext';
 import { marketAPI, tradeAPI, portfolioAPI } from '../utils/api';
 import MarketToggle from '../components/MarketToggle';
 import TradingViewChart from '../components/TradingViewChart';
+import AICoachModal from '../components/AICoachModal';
 import { IconSearch, IconCheck, IconX, IconTrendUp, IconTrendDown } from '../components/Icons';
 import './Trade.css';
 
@@ -39,6 +40,7 @@ export default function Trade() {
   const [toast, setToast] = useState<{ type: string; msg: string } | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showCoach, setShowCoach] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch stocks + cash
@@ -91,8 +93,31 @@ export default function Trade() {
   }, [live?.price]);
 
   const estTotal = currentPrice * quantity;
+  const isIndian = quote?.currency === 'INR' || symbol === 'RELIANCE';
+  const stt = estTotal * 0.001;
+  const brokerage = isIndian ? 20 : 0;
+  const exchangeCharge = estTotal * 0.0000345;
+  const gst = (brokerage + exchangeCharge) * 0.18;
+  const estCharges = stt + brokerage + exchangeCharge + gst;
   const maxQty = Math.floor(cash / (currentPrice || 1));
   const currency = quote?.currency === 'INR' ? '₹' : '$';
+
+  const [voiceActive, setVoiceActive] = useState(false);
+
+  const handleVoiceTrade = () => {
+    setVoiceActive(true);
+    setTimeout(() => {
+      setSide('BUY');
+      setQuantity(10);
+      setSymbol('RELIANCE');
+      setVoiceActive(false);
+      setToast({ type: 'success', msg: 'Voice Command: "Buy 10 Reliance at Market"' });
+    }, 2000);
+  };
+
+  const handlePlaceOrderClick = () => {
+    setShowCoach(true);
+  };
 
   const placeOrder = async () => {
     setLoading(true);
@@ -110,6 +135,7 @@ export default function Trade() {
       setToast({ type: 'error', msg: err.response?.data?.error || 'Order failed' });
     } finally {
       setLoading(false);
+      setShowCoach(false);
       setTimeout(() => setToast(null), 4000);
     }
   };
@@ -175,10 +201,20 @@ export default function Trade() {
 
         {/* RIGHT: Order + Book */}
         <div className="trade-order-col">
-          {/* Buy/Sell Toggle */}
-          <div className="trade-side-toggle">
-            <button className={`trade-side-btn buy ${side === 'BUY' ? 'active' : ''}`} onClick={() => setSide('BUY')}>Buy</button>
-            <button className={`trade-side-btn sell ${side === 'SELL' ? 'active' : ''}`} onClick={() => setSide('SELL')}>Sell</button>
+          {/* Buy/Sell Toggle & Voice */}
+          <div className="trade-side-toggle" style={{ display: 'flex', gap: '8px' }}>
+            <div style={{ display: 'flex', flex: 1, background: '#161b2e', borderRadius: '8px', padding: '4px' }}>
+              <button className={`trade-side-btn buy ${side === 'BUY' ? 'active' : ''}`} onClick={() => setSide('BUY')}>Buy</button>
+              <button className={`trade-side-btn sell ${side === 'SELL' ? 'active' : ''}`} onClick={() => setSide('SELL')}>Sell</button>
+            </div>
+            <button className={`trade-voice-btn ${voiceActive ? 'active' : ''}`} onClick={handleVoiceTrade} title="Voice Trade">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
           </div>
 
           {/* Order Type */}
@@ -204,6 +240,25 @@ export default function Trade() {
               <input className="trade-qty-input" type="number" value={quantity} onChange={e => setQuantity(Math.max(1, parseInt(e.target.value) || 1))} min={1} />
               <button className="trade-qty-btn" onClick={() => setQuantity(quantity + 1)}>+</button>
             </div>
+            
+            {/* Risk Calculator */}
+            <div className="trade-risk-calc">
+               <div className="risk-calc-title">Risk-based Sizing</div>
+               <div className="risk-calc-row">
+                  <span>Risk Per Trade</span>
+                  <div className="risk-pct-tags">
+                    {[1, 2, 5].map(p => (
+                      <button key={p} className="risk-pct-tag" onClick={() => {
+                        const riskAmount = cash * (p / 100);
+                        const stopPrice = parseFloat(limitPrice || currentPrice.toString()) * 0.95; // default 5% SL
+                        const riskPerShare = Math.abs(currentPrice - stopPrice);
+                        const qty = Math.floor(riskAmount / (riskPerShare || 1));
+                        setQuantity(Math.min(qty, maxQty));
+                      }}>{p}%</button>
+                    ))}
+                  </div>
+               </div>
+            </div>
           </div>
 
           {/* Price */}
@@ -217,17 +272,25 @@ export default function Trade() {
           {/* Summary */}
           <div className="trade-summary">
             <div className="trade-sum-row">
-              <span>Estimated Cost</span>
+              <span>Estimated Value</span>
               <span className="trade-sum-val">{currency}{estTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
+            <div className="trade-sum-row" style={{ fontSize: '11px', color: '#555860' }}>
+              <span>Est. Charges (STT, Brokerage, GST)</span>
+              <span className="trade-sum-val">{currency}{estCharges.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
             <div className="trade-sum-row">
-              <span>Available</span>
+              <span>Total Cost</span>
+              <span className="trade-sum-val" style={{ color: '#d4a017' }}>{currency}{(side === 'BUY' ? estTotal + estCharges : estTotal - estCharges).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+            <div className="trade-sum-row" style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #1e2024' }}>
+              <span>Available Cash</span>
               <span className="trade-sum-val">{currency}{cash.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
 
           {/* Place Order */}
-          <button className={`trade-place-btn ${side === 'BUY' ? 'buy-btn' : 'sell-btn'}`} onClick={placeOrder} disabled={loading || quantity < 1}>
+          <button className={`trade-place-btn ${side === 'BUY' ? 'buy-btn' : 'sell-btn'}`} onClick={handlePlaceOrderClick} disabled={loading || quantity < 1}>
             {loading ? 'Placing...' : `${side} ${quantity} ${symbol}`}
           </button>
 
@@ -293,6 +356,21 @@ export default function Trade() {
           </div>
         </div>
       )}
+
+      {/* AI Coach Modal */}
+      <AICoachModal 
+        isOpen={showCoach}
+        onCancel={() => setShowCoach(false)}
+        onConfirm={placeOrder}
+        tradeData={{
+          symbol,
+          side,
+          quantity,
+          price: currentPrice,
+          total: estTotal,
+          cash: cash
+        }}
+      />
     </div>
   );
 }

@@ -1,10 +1,16 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { authAPI } from '../utils/api';
 
-interface User {
+export interface User {
   id: string;
   name: string;
   email: string;
+  archetype?: string;
+  xp?: number;
+  level?: number;
+  missions?: any[];
+  unlockedFeatures?: string[];
 }
 
 interface AuthContextType {
@@ -12,6 +18,7 @@ interface AuthContextType {
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  updateProfile: (updates: Partial<User>) => Promise<void>;
   logout: () => void;
   loading: boolean;
 }
@@ -50,6 +57,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.data.user);
   };
 
+  const updateProfile = async (updates: Partial<User>) => {
+    const res = await authAPI.updateProfile(updates);
+    setUser(res.data.user);
+    localStorage.setItem('tradepilot_user', JSON.stringify(res.data.user));
+  };
+
   const logout = () => {
     localStorage.removeItem('tradepilot_token');
     localStorage.removeItem('tradepilot_user');
@@ -58,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, register, updateProfile, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );
